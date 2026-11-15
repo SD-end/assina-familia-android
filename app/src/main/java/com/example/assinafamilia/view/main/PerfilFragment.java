@@ -8,6 +8,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -99,6 +100,7 @@ public class PerfilFragment extends Fragment {
 
         binding.layoutOpcaoGerenciarFamilia.setVisibility(gestor ? View.VISIBLE : View.GONE);
         binding.divisorGerenciarFamilia.setVisibility(gestor ? View.VISIBLE : View.GONE);
+        binding.btnExcluirFamiliaPerfil.setVisibility(gestor ? View.VISIBLE : View.GONE);
     }
 
     private void observarMoradores() {
@@ -138,6 +140,8 @@ public class PerfilFragment extends Fragment {
                 v -> executarSincronizacaoManual());
 
         binding.btnSairContaPerfil.setOnClickListener(v -> confirmarSaidaConta());
+        binding.btnExcluirFamiliaPerfil.setOnClickListener(
+                v -> confirmarExclusaoFamiliaConta());
     }
 
     private void abrirAtividadePorNome(@NonNull String nomeClasse) {
@@ -178,6 +182,17 @@ public class PerfilFragment extends Fragment {
                 exibirModalResultadoSincronizacao(
                         getString(R.string.acao_sincronizar_nuvem), mensagem);
             } else {
+                if (!familiaViewModel.isLogado()) {
+                    if (recurso.getMensagem() != null) {
+                        Toast.makeText(requireContext(), recurso.getMensagem(),
+                                Toast.LENGTH_LONG).show();
+                    }
+                    Intent intent = new Intent(requireActivity(), MainActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    requireActivity().finish();
+                    return;
+                }
                 binding.pbCarregandoPerfil.setVisibility(View.GONE);
                 binding.layoutOpcaoSincronizarNuvem.setEnabled(true);
                 String mensagem = recurso.getMensagem() != null
@@ -235,5 +250,53 @@ public class PerfilFragment extends Fragment {
                     requireActivity().finish();
                 })
                 .show();
+    }
+
+    private void confirmarExclusaoFamiliaConta() {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.titulo_excluir_familia_conta)
+                .setMessage(R.string.msg_confirmar_excluir_familia_conta)
+                .setNegativeButton(R.string.acao_cancelar, null)
+                .setPositiveButton(R.string.acao_excluir_permanentemente,
+                        (dialog, which) -> executarExclusaoFamiliaConta())
+                .show();
+    }
+
+    private void executarExclusaoFamiliaConta() {
+        if (binding == null) {
+            return;
+        }
+
+        familiaViewModel.excluirFamiliaEContaGestor().observe(getViewLifecycleOwner(),
+                recurso -> {
+                    if (binding == null || recurso == null) {
+                        return;
+                    }
+
+                    if (recurso.getStatus() == Resource.Status.CARREGANDO) {
+                        binding.pbCarregandoPerfil.setVisibility(View.VISIBLE);
+                        binding.btnExcluirFamiliaPerfil.setEnabled(false);
+                        binding.btnSairContaPerfil.setEnabled(false);
+                    } else if (recurso.getStatus() == Resource.Status.SUCESSO) {
+                        binding.pbCarregandoPerfil.setVisibility(View.GONE);
+                        Toast.makeText(requireContext(),
+                                R.string.sucesso_familia_excluida,
+                                Toast.LENGTH_LONG).show();
+                        Intent intent = new Intent(requireContext(), MainActivity.class);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                                | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(intent);
+                        requireActivity().finish();
+                    } else {
+                        binding.pbCarregandoPerfil.setVisibility(View.GONE);
+                        binding.btnExcluirFamiliaPerfil.setEnabled(true);
+                        binding.btnSairContaPerfil.setEnabled(true);
+                        String mensagem = recurso.getMensagem() != null
+                                ? recurso.getMensagem()
+                                : getString(R.string.erro_operacao_categoria);
+                        Snackbar.make(binding.getRoot(), mensagem,
+                                Snackbar.LENGTH_LONG).show();
+                    }
+                });
     }
 }

@@ -112,7 +112,7 @@
     <string name="filtro_individuais">Individuais</string>
     <string name="rotulo_total_mensal_estimado">Total mensal estimado</string>
     <string name="formato_ativas_contador">Ativas: %1$d</string>
-    <string name="formato_sua_parte_valor">Sua parte R$ %1$.2f</string>
+    <string name="formato_sua_parte_valor">Sua parte R$ %1$,.2f</string>
     <string name="titulo_nova_assinatura">Nova Assinatura</string>
     <string name="titulo_editar_assinatura">Editar Assinatura</string>
     <string name="rotulo_nome_servico">Nome do Serviço</string>
@@ -128,7 +128,7 @@
     <string name="prefixo_usd">US$ </string>
     <string name="prefixo_eur">€ </string>
     <string name="aviso_consultando_cambio">Consultando cotação...</string>
-    <string name="formato_taxa_cambio_atual">Taxa aplicada: 1 %1$s = R$ %2$.2f</string>
+    <string name="formato_taxa_cambio_atual">Taxa aplicada: 1 %1$s = R$ %2$,.2f</string>
     <string name="erro_nome_servico_obrigatorio">Informe o nome do serviço (até 120 caracteres).</string>
     <string name="erro_valor_invalido">Informe um valor numérico maior que zero.</string>
     <string name="erro_categoria_obrigatoria">Selecione uma categoria.</string>
@@ -148,7 +148,7 @@
     <string name="desc_uso_individual">Apenas para você</string>
     <string name="rotulo_assinatura_ativa">Assinatura ativa</string>
     <string name="aviso_fallback_cambio">Cotação indisponível no momento. Utilizando última taxa salva no dispositivo.</string>
-    <string name="formato_valor_convertido_brl">Valor convertido: R$ %1$.2f (taxa %2$.2f)</string>
+    <string name="formato_valor_convertido_brl">Valor convertido: R$ %1$,.2f (taxa %2$,.2f)</string>
     <string name="titulo_detalhes_assinatura">Detalhes da Assinatura</string>
     <string name="titulo_detalhes_curto">Detalhes</string>
     <string name="selo_ativa_ponto">• Ativa</string>
@@ -166,7 +166,7 @@
     <string name="titulo_historico_curto">Histórico</string>
     <string name="formato_ano_historico">Ano de %1$d</string>
     <string name="formato_info_categoria_vencimento">%1$s • Próx. vencimento: %2$s</string>
-    <string name="formato_info_moeda_original">Valor original: %1$s %2$.2f</string>
+    <string name="formato_info_moeda_original">Valor original: %1$s %2$,.2f</string>
     <string name="titulo_excluir_assinatura">Excluir assinatura?</string>
     <string name="formato_msg_excluir_assinatura">Deseja realmente excluir a assinatura &quot;%1$s&quot; e seu histórico de cobranças?</string>
     <string name="sucesso_assinatura_excluida">Assinatura excluída com sucesso!</string>
@@ -177,7 +177,7 @@
     <string name="desc_sem_historico_cobrancas">As faturas desta assinatura aparecerão aqui.</string>
     <string name="desc_opcoes_assinatura">Mais opções da assinatura</string>
     <string name="titulo_divisao_atual">Divisão Atual</string>
-    <string name="formato_custo_por_membro">Custo por membro: R$ %1$.2f</string>
+    <string name="formato_custo_por_membro">Custo por membro: R$ %1$,.2f</string>
     <string name="titulo_historico_cobrancas">Histórico de Cobranças</string>
     <string name="status_pago">Pago</string>
     <string name="status_pendente">Pendente</string>
@@ -211,9 +211,9 @@
     <string name="aviso_modo_offline_banner">Modo offline ativo. Alterações serão sincronizadas ao reconectar.</string>
     <string name="formato_aba_em_construcao">Aba %1$s disponível nos próximos passos.</string>
     <string name="acao_adicionar_membro_curto">Adicionar membro</string>
-    <string name="formato_valor_mes">R$ %1$.2f/mês</string>
+    <string name="formato_valor_mes">R$ %1$,.2f/mês</string>
     <string name="simbolo_mais">+</string>
-    <string name="formato_valor_reais">R$ %1$.2f</string>
+    <string name="formato_valor_reais">R$ %1$,.2f</string>
     <string name="formato_cobrado_em">Cobrado em %1$s</string>
     <string name="vence_hoje">Vence hoje</string>
     <string name="vence_amanha">Vence amanhã</string>
@@ -225,7 +225,7 @@
     <string name="sufixo_por_mes">/mês</string>
     <string name="formato_assinatura_ativa_singular">1 assinatura ativa</string>
     <string name="formato_cobrancas_agendadas">%1$d agendadas</string>
-    <string name="formato_detalhe_custo_morador">%1$s: R$ %2$.2f (Individuais: R$ %3$.2f | Casa: R$ %4$.2f)</string>
+    <string name="formato_detalhe_custo_morador">%1$s: R$ %2$,.2f (Individuais: R$ %3$,.2f | Casa: R$ %4$,.2f)</string>
     <string name="titulo_sem_cobrancas_pendentes">Sem cobranças pendentes</string>
     <string name="desc_sem_cobrancas_pendentes">Suas próximas faturas aparecerão aqui.</string>
     <string name="titulo_confirmar_pagamento">Confirmar pagamento?</string>
@@ -239,6 +239,11 @@
     <string name="sucesso_sincronizacao_concluida">Dados sincronizados com a nuvem com sucesso!</string>
     <string name="titulo_sair_conta">Sair da conta?</string>
     <string name="msg_confirmar_sair_conta">Deseja encerrar sua sessão neste dispositivo?</string>
+    <string name="acao_excluir_familia_conta">Excluir Família e Conta</string>
+    <string name="titulo_excluir_familia_conta">Excluir família e conta?</string>
+    <string name="msg_confirmar_excluir_familia_conta">Esta ação é permanente e apagará todos os moradores, assinaturas, cobranças e dados da família neste dispositivo e na nuvem. Deseja continuar?</string>
+    <string name="acao_excluir_permanentemente">Excluir tudo</string>
+    <string name="sucesso_familia_excluida">Família e conta excluídas com sucesso.</string>
     <string name="versao_app_rodape">Assina Família v1.0.0</string>
     <string name="simbolo_seta_direita">›</string>
     <string name="formato_nome_voce">%1$s (Você)</string>

@@ -94,6 +94,8 @@ public class AssinaturaViewModel extends AndroidViewModel {
                 filtradas -> recalcularTotalMensalFiltrado());
         totalMensalFiltradoLiveData.addSource(moradoresAtivosLiveData,
                 moradores -> recalcularTotalMensalFiltrado());
+        totalMensalFiltradoLiveData.addSource(moradorFiltroIdLiveData,
+                moradorId -> recalcularTotalMensalFiltrado());
 
         quantidadeAtivasFiltradasLiveData.addSource(assinaturasFiltradasLiveData,
                 filtradas -> quantidadeAtivasFiltradasLiveData.setValue(
@@ -202,9 +204,12 @@ public class AssinaturaViewModel extends AndroidViewModel {
         if (valorTexto == null) {
             return -1f;
         }
-        String limpo = valorTexto.trim().replace(',', '.');
+        String limpo = valorTexto.trim();
         if (limpo.isEmpty()) {
             return -1f;
+        }
+        if (limpo.contains(",")) {
+            limpo = limpo.replace(".", "").replace(',', '.');
         }
         try {
             float valor = Float.parseFloat(limpo);
@@ -412,6 +417,7 @@ public class AssinaturaViewModel extends AndroidViewModel {
 
         boolean usuarioGestor = sessionManager.isGestor();
         int usuarioLogadoId = sessionManager.obterUsuarioId();
+        int moradorId = obterMoradorFiltroId();
         List<Usuario> moradoresAtivos = moradoresAtivosLiveData.getValue();
         int divisorMoradores = Math.max(1, moradoresAtivos != null ? moradoresAtivos.size() : 1);
 
@@ -420,11 +426,13 @@ public class AssinaturaViewModel extends AndroidViewModel {
             if (assinatura == null) {
                 continue;
             }
-            if (usuarioGestor) {
+            if (usuarioGestor && moradorId == MORADOR_TODOS) {
                 soma += assinatura.getValorTotal();
             } else if (DomainConstants.USO_GERAL.equalsIgnoreCase(assinatura.getTipoDoUso())) {
                 soma += assinatura.getValorTotal() / divisorMoradores;
-            } else if (assinatura.getDonoId() == usuarioLogadoId) {
+            } else if (usuarioGestor && assinatura.getDonoId() == moradorId) {
+                soma += assinatura.getValorTotal();
+            } else if (!usuarioGestor && assinatura.getDonoId() == usuarioLogadoId) {
                 soma += assinatura.getValorTotal();
             }
         }

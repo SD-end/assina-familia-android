@@ -324,6 +324,85 @@ public class FamiliaRepository {
         return resultado;
     }
 
+    @NonNull
+    public LiveData<Resource<Boolean>> excluirFamiliaEContaGestor() {
+        MutableLiveData<Resource<Boolean>> resultado =
+                new MutableLiveData<>(Resource.carregando(null));
+
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            if (!sessionManager.isLogado() || !sessionManager.isGestor()) {
+                resultado.postValue(Resource.erro(
+                        "Apenas o gestor pode excluir a família.", false));
+                return;
+            }
+
+            String familiaId = sessionManager.obterFamiliaId();
+            String uidGestor = sessionManager.obterFirestoreUid();
+            if (TextUtils.isEmpty(uidGestor)) {
+                uidGestor = firebaseAuthSource.obterUidAtual();
+            }
+
+            boolean familiaNaNuvem = !TextUtils.isEmpty(familiaId)
+                    && !AppDatabase.FAMILIA_ID_PADRAO.equals(familiaId)
+                    && firestoreSource.isFirebaseDisponivel();
+
+            if (familiaNaNuvem) {
+                if (!NetworkUtils.temConexaoInternet(contexto)) {
+                    resultado.postValue(Resource.erro(
+                            "Conecte-se à internet para excluir a família e a conta na nuvem.",
+                            false));
+                    return;
+                }
+
+                try {
+                    aguardar(firestoreSource.excluirFamiliaCompleta(familiaId, uidGestor));
+                } catch (Exception excecao) {
+                    resultado.postValue(Resource.erro(
+                            "Não foi possível excluir os dados da família na nuvem.",
+                            false));
+                    return;
+                }
+
+                FirebaseUser firebaseUser = firebaseAuthSource.obterUsuarioAtual();
+                if (firebaseUser != null) {
+                    try {
+                        aguardar(firebaseUser.delete());
+                    } catch (Exception excecao) {
+                        try {
+                            aguardar(firebaseUser.updateProfile(
+                                    new UserProfileChangeRequest.Builder()
+                                            .setDisplayName("")
+                                            .build()));
+                        } catch (Exception ignorado) {
+                        }
+                        firebaseAuthSource.sair();
+                    }
+                }
+            }
+
+            try {
+                AppDatabase banco = AppDatabase.getInstance(contexto);
+                banco.clearAllTables();
+                banco.garantirDadosPadraoSincrono();
+            } catch (Exception excecao) {
+                resultado.postValue(Resource.erro(
+                        "Não foi possível limpar os dados deste dispositivo.", false));
+                return;
+            }
+
+            WorkScheduler.cancelarTrabalhos(contexto);
+            firebaseAuthSource.sair();
+            contexto.getSharedPreferences("assina_familia_notificacoes_vistas", Context.MODE_PRIVATE)
+                    .edit()
+                    .clear()
+                    .apply();
+            sessionManager.limparSessao();
+            resultado.postValue(Resource.sucesso(true));
+        });
+
+        return resultado;
+    }
+
     private void salvarMoradorLocalmente(@NonNull Usuario morador,
                                          @NonNull MutableLiveData<Resource<Usuario>> resultado,
                                          @NonNull String mensagem) {

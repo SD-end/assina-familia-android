@@ -287,7 +287,7 @@ public class AssinaturaAdapter
             }
             if (!TextUtils.isEmpty(assinatura.getMoeda())
                     && !DomainConstants.MOEDA_BRL.equalsIgnoreCase(assinatura.getMoeda())) {
-                partesSubtitulo.add(String.format(LOCALE_PT_BR, "%s %.2f",
+                partesSubtitulo.add(String.format(LOCALE_PT_BR, "%s %,.2f",
                         assinatura.getMoeda(), assinatura.getValorOriginal()));
             }
             if (partesSubtitulo.isEmpty()) {

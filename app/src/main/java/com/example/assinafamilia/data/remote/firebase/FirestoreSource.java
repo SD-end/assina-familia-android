@@ -279,6 +279,32 @@ public class FirestoreSource {
     }
 
     @NonNull
+    public Task<Void> excluirFamiliaCompleta(@NonNull String familiaId,
+                                             @Nullable String uidGestor) {
+        FirebaseFirestore db = obterFirestore();
+        if (db == null) {
+            return falhaFirebaseIndisponivel();
+        }
+        return excluirDocumentosDaSubcolecao(db, familiaId, COLECAO_COBRANCAS)
+                .continueWithTask(tarefa -> {
+                    verificarFalha(tarefa);
+                    return excluirDocumentosDaSubcolecao(db, familiaId, COLECAO_ASSINATURAS);
+                })
+                .continueWithTask(tarefa -> {
+                    verificarFalha(tarefa);
+                    return excluirUsuariosExcetoGestor(db, familiaId, uidGestor);
+                })
+                .continueWithTask(tarefa -> {
+                    verificarFalha(tarefa);
+                    return excluirDocumentoGestor(db, familiaId, uidGestor);
+                })
+                .continueWithTask(tarefa -> {
+                    verificarFalha(tarefa);
+                    return db.collection(COLECAO_FAMILIAS).document(familiaId).delete();
+                });
+    }
+
+    @NonNull
     public Task<List<AssinaturaRemota>> listarAssinaturas(@NonNull String familiaId,
                                                           @NonNull String uidLogado,
                                                           boolean isGestor) {
@@ -591,6 +617,69 @@ public class FirestoreSource {
         @Nullable
         public String getTipoDoUso() {
             return tipoDoUso;
+        }
+    }
+
+    @NonNull
+    private static Task<Void> excluirDocumentosDaSubcolecao(@NonNull FirebaseFirestore db,
+                                                            @NonNull String familiaId,
+                                                            @NonNull String colecao) {
+        return subcolecaoEstatica(db, familiaId, colecao).get()
+                .continueWithTask(tarefa -> {
+                    List<Task<Void>> delecoes = new ArrayList<>();
+                    for (DocumentSnapshot documento : obterResultado(tarefa).getDocuments()) {
+                        delecoes.add(documento.getReference().delete());
+                    }
+                    if (delecoes.isEmpty()) {
+                        return Tasks.forResult(null);
+                    }
+                    return Tasks.whenAll(delecoes);
+                });
+    }
+
+    @NonNull
+    private static Task<Void> excluirUsuariosExcetoGestor(@NonNull FirebaseFirestore db,
+                                                          @NonNull String familiaId,
+                                                          @Nullable String uidGestor) {
+        return subcolecaoEstatica(db, familiaId, COLECAO_USUARIOS).get()
+                .continueWithTask(tarefa -> {
+                    List<Task<Void>> delecoes = new ArrayList<>();
+                    for (DocumentSnapshot documento : obterResultado(tarefa).getDocuments()) {
+                        if (!vazio(uidGestor) && uidGestor.equals(documento.getId())) {
+                            continue;
+                        }
+                        delecoes.add(documento.getReference().delete());
+                    }
+                    if (delecoes.isEmpty()) {
+                        return Tasks.forResult(null);
+                    }
+                    return Tasks.whenAll(delecoes);
+                });
+    }
+
+    @NonNull
+    private static Task<Void> excluirDocumentoGestor(@NonNull FirebaseFirestore db,
+                                                     @NonNull String familiaId,
+                                                     @Nullable String uidGestor) {
+        if (vazio(uidGestor)) {
+            return Tasks.forResult(null);
+        }
+        return subcolecaoEstatica(db, familiaId, COLECAO_USUARIOS).document(uidGestor).delete();
+    }
+
+    @NonNull
+    private static CollectionReference subcolecaoEstatica(@NonNull FirebaseFirestore db,
+                                                          @NonNull String familiaId,
+                                                          @NonNull String colecao) {
+        return db.collection(COLECAO_FAMILIAS).document(familiaId).collection(colecao);
+    }
+
+    private static void verificarFalha(@NonNull Task<?> tarefa) throws Exception {
+        if (!tarefa.isSuccessful()) {
+            Exception excecao = tarefa.getException();
+            throw excecao != null
+                    ? excecao
+                    : new IllegalStateException("Falha ao excluir dados da família.");
         }
     }
 

@@ -226,7 +226,8 @@
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/cardIndividuaisMembro"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
+                        android:minHeight="136dp"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:clickable="true"
@@ -239,7 +240,7 @@
 
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
                             android:gravity="center"
                             android:orientation="vertical"
                             android:padding="16dp">
@@ -269,6 +270,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="10dp"
                                 android:gravity="center"
+                                android:minLines="2"
                                 android:text="@string/rotulo_assinaturas_individuais"
                                 android:textColor="@color/cor_texto_primario"
                                 android:textSize="14sp"
@@ -291,7 +293,8 @@
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/cardParteCasaMembro"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
+                        android:minHeight="136dp"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:clickable="true"
@@ -304,7 +307,7 @@
 
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
                             android:gravity="center"
                             android:orientation="vertical"
                             android:padding="16dp">
@@ -334,6 +337,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="10dp"
                                 android:gravity="center"
+                                android:minLines="2"
                                 android:text="@string/rotulo_sua_parte_casa"
                                 android:textColor="@color/cor_texto_primario"
                                 android:textSize="14sp"

@@ -141,6 +141,28 @@ public class AuthRepository {
                     return;
                 }
 
+                if (usuarioRemoto == null) {
+                    String familiaCriadaPeloUid = aguardar(firestoreSource.buscarFamiliaIdPorCriador(uid));
+                    boolean gestorLocalPendente = localExistente != null
+                            && localExistente.isGestor()
+                            && !localExistente.isSincronizado();
+                    if (TextUtils.isEmpty(familiaCriadaPeloUid) && !gestorLocalPendente) {
+                        try {
+                            aguardar(firebaseUser.delete());
+                        } catch (Exception ignorado) {
+                        }
+                        if (localExistente != null) {
+                            localExistente.setAtivo(false);
+                            usuarioDao.atualizar(localExistente);
+                        }
+                        firebaseAuthSource.sair();
+                        sessionManager.limparSessao();
+                        resultado.postValue(Resource.erro(
+                                "Esta conta ou família foi excluída pelo gestor.", null));
+                        return;
+                    }
+                }
+
                 boolean isGestor = usuarioRemoto != null
                         ? usuarioRemoto.isGestor()
                         : (localExistente != null && localExistente.isGestor());
@@ -348,8 +370,6 @@ public class AuthRepository {
             String uid = sessionManager.obterFirestoreUid();
             boolean isGestor = sessionManager.isGestor();
 
-            WorkScheduler.enfileirarSincronizacaoQuandoOnline(contexto);
-
             if (TextUtils.isEmpty(familiaId)
                     || TextUtils.isEmpty(uid)
                     || AppDatabase.FAMILIA_ID_PADRAO.equals(familiaId)
@@ -380,13 +400,33 @@ public class AuthRepository {
                     return;
                 }
 
-                if (usuarioRemoto == null && isGestor) {
-                    Usuario gestorLocal = buscarUsuarioLocal(uid, sessionManager.obterEmail());
-                    if (gestorLocal != null) {
-                        gestorLocal.setFirestoreUid(uid);
+                if (usuarioRemoto == null) {
+                    Usuario local = buscarUsuarioLocal(uid, sessionManager.obterEmail());
+                    String familiaCriadaPeloUid = aguardar(firestoreSource.buscarFamiliaIdPorCriador(uid));
+                    boolean gestorLocalNuncaSincronizado = isGestor
+                            && local != null
+                            && !local.isSincronizado()
+                            && sessionManager.obterTokenSync() <= 0L;
+
+                    if (TextUtils.isEmpty(familiaCriadaPeloUid) && !gestorLocalNuncaSincronizado) {
+                        WorkScheduler.cancelarTrabalhos(contexto);
+                        AppDatabase bancoLocal = AppDatabase.getInstance(contexto);
+                        bancoLocal.clearAllTables();
+                        bancoLocal.garantirDadosPadraoSincrono();
+                        contexto.getSharedPreferences("assina_familia_notificacoes_vistas", Context.MODE_PRIVATE)
+                                .edit()
+                                .clear()
+                                .apply();
+                        sair();
+                        resultado.postValue(Resource.erro("Esta conta ou família foi excluída.", false));
+                        return;
+                    }
+
+                    if (isGestor && local != null) {
+                        local.setFirestoreUid(uid);
                         aguardar(firestoreSource.criarFamiliaComGestor(
-                                familiaId, montarNomeFamilia(gestorLocal.getNome()), gestorLocal));
-                        usuarioDao.marcarComoSincronizado(gestorLocal.getId());
+                                familiaId, montarNomeFamilia(local.getNome()), local));
+                        usuarioDao.marcarComoSincronizado(local.getId());
                     }
                 }
 

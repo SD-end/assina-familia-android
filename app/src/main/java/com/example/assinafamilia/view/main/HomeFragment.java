@@ -126,12 +126,10 @@ public class HomeFragment extends Fragment {
                         if (binding == null) {
                             return;
                         }
-                        Snackbar.make(binding.getRoot(), String.format(LOCALE_PT_BR,
-                                getString(R.string.formato_detalhe_custo_morador),
-                                morador.getNomeMorador(),
-                                morador.getCustoTotalMorador(),
-                                morador.getTotalIndividual(),
-                                morador.getFracaoGeral()), Snackbar.LENGTH_LONG).show();
+                        if (requireActivity() instanceof MainContainerActivity) {
+                            ((MainContainerActivity) requireActivity())
+                                    .navegarParaAssinaturasDoMorador(morador.getUsuarioId());
+                        }
                     }
 
                     @Override

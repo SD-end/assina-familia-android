@@ -43,6 +43,8 @@ public class NovaAssinaturaActivity extends AppCompatActivity {
     public static final String EXTRA_ASSINATURA_ID = "EXTRA_ASSINATURA_ID";
 
     private static final Locale LOCALE_PT_BR = new Locale("pt", "BR");
+
+    private boolean formatandoValor;
     private static final String FUSO_UTC = "UTC";
 
     private ActivityNovaAssinaturaBinding binding;
@@ -236,6 +238,23 @@ public class NovaAssinaturaActivity extends AppCompatActivity {
 
             @Override
             public void afterTextChanged(Editable s) {
+                if (formatandoValor) {
+                    return;
+                }
+                formatandoValor = true;
+                String digitos = s.toString().replaceAll("[^0-9]", "");
+                if (digitos.isEmpty()) {
+                    s.clear();
+                } else {
+                    if (digitos.length() > 12) {
+                        digitos = digitos.substring(0, 12);
+                    }
+                    double valorCentavos = Double.parseDouble(digitos);
+                    String formatado = String.format(LOCALE_PT_BR, "%,.2f", valorCentavos / 100.0);
+                    binding.edtValorOriginal.setText(formatado);
+                    binding.edtValorOriginal.setSelection(formatado.length());
+                }
+                formatandoValor = false;
                 atualizarPreviaConversaoBrl();
             }
         });
@@ -445,7 +464,7 @@ public class NovaAssinaturaActivity extends AppCompatActivity {
                     : "");
             selecionarMoeda(assinatura.getMoeda());
             binding.edtValorOriginal.setText(
-                    String.format(LOCALE_PT_BR, "%.2f", assinatura.getValorOriginal()));
+                    String.format(LOCALE_PT_BR, "%,.2f", assinatura.getValorOriginal()));
 
             categoriaSelecionadaId = assinatura.getCategoriaId();
             selecionarCategoriaPorId(categoriaSelecionadaId);

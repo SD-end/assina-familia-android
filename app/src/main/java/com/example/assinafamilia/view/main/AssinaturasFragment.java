@@ -85,6 +85,16 @@ public class AssinaturasFragment extends Fragment {
         assinaturaViewModel = new ViewModelProvider(this).get(AssinaturaViewModel.class);
         dashboardViewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
 
+        if (requireActivity() instanceof MainContainerActivity) {
+            int moradorPreSelecionado = ((MainContainerActivity) requireActivity())
+                    .consumirMoradorFiltroPendente();
+            if (moradorPreSelecionado != AssinaturaViewModel.MORADOR_TODOS) {
+                assinaturaViewModel.definirMoradorFiltroId(moradorPreSelecionado);
+                assinaturaViewModel.definirFiltroTipoUso(AssinaturaViewModel.FILTRO_USO_TODAS);
+                assinaturaViewModel.definirMostrarInativas(false);
+            }
+        }
+
         configurarCabecalho();
         configurarAdaptador();
         configurarAcoes();

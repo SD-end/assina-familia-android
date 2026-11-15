@@ -122,8 +122,17 @@ public class FamiliaViewModel extends AndroidViewModel {
         return authRepository.sincronizarFamiliaAtual();
     }
 
+    @NonNull
+    public LiveData<Resource<Boolean>> excluirFamiliaEContaGestor() {
+        return familiaRepository.excluirFamiliaEContaGestor();
+    }
+
     public void sair() {
         authRepository.sair();
+    }
+
+    public boolean isLogado() {
+        return sessionManager.isLogado();
     }
 
     public boolean isGestor() {

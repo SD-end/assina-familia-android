@@ -51,4 +51,11 @@ public final class WorkScheduler {
         WorkManager.getInstance(contexto.getApplicationContext())
                 .enqueueUniqueWork(TRABALHO_VENCIMENTOS_IMEDIATO, ExistingWorkPolicy.REPLACE, requisicao);
     }
+
+    public static void cancelarTrabalhos(@NonNull Context contexto) {
+        WorkManager gerenciador = WorkManager.getInstance(contexto.getApplicationContext());
+        gerenciador.cancelUniqueWork(TRABALHO_SINCRONIZACAO);
+        gerenciador.cancelUniqueWork(TRABALHO_VENCIMENTOS_IMEDIATO);
+        gerenciador.cancelUniqueWork(TRABALHO_VENCIMENTOS_PERIODICO);
+    }
 }

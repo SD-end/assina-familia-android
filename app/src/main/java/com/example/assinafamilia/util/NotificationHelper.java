@@ -28,11 +28,11 @@ public final class NotificationHelper {
     private static final String TITULO_VENCE_HOJE = "Assinatura vence hoje";
     private static final String TITULO_VENCIMENTO = "Vencimento de assinatura";
     private static final String MENSAGEM_ATRASO =
-            "A assinatura %s está em atraso no valor de R$ %.2f";
+            "A assinatura %s está em atraso no valor de R$ %,.2f";
     private static final String MENSAGEM_VENCE_HOJE =
-            "A assinatura %s vence hoje no valor de R$ %.2f";
+            "A assinatura %s vence hoje no valor de R$ %,.2f";
     private static final String MENSAGEM_VENCIMENTO =
-            "A assinatura %s vence amanhã no valor de R$ %.2f";
+            "A assinatura %s vence amanhã no valor de R$ %,.2f";
 
     private NotificationHelper() {
     }

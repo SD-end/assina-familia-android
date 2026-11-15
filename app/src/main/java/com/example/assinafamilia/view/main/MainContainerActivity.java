@@ -12,6 +12,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
@@ -30,6 +31,8 @@ import com.example.assinafamilia.R;
 import com.example.assinafamilia.databinding.ActivityMainContainerBinding;
 import com.example.assinafamilia.util.NetworkUtils;
 import com.example.assinafamilia.util.NotificationHelper;
+import com.example.assinafamilia.util.Resource;
+import com.example.assinafamilia.viewmodel.AssinaturaViewModel;
 import com.example.assinafamilia.viewmodel.AuthViewModel;
 import com.example.assinafamilia.worker.WorkScheduler;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -44,6 +47,7 @@ public class MainContainerActivity extends AppCompatActivity {
     private AlertDialog dialogModoOffline;
 
     private boolean avisoOfflineExibidoNaSessao = false;
+    private int moradorFiltroPendenteId = AssinaturaViewModel.MORADOR_TODOS;
 
     private final ActivityResultLauncher<String> solicitacaoPermissaoNotificacao =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), concedida -> {
@@ -183,6 +187,17 @@ public class MainContainerActivity extends AppCompatActivity {
         binding.barraNavegacaoInferior.setSelectedItemId(menuItemId);
     }
 
+    public void navegarParaAssinaturasDoMorador(int usuarioId) {
+        this.moradorFiltroPendenteId = usuarioId;
+        binding.barraNavegacaoInferior.setSelectedItemId(R.id.nav_assinaturas);
+    }
+
+    public int consumirMoradorFiltroPendente() {
+        int usuarioId = this.moradorFiltroPendenteId;
+        this.moradorFiltroPendenteId = AssinaturaViewModel.MORADOR_TODOS;
+        return usuarioId;
+    }
+
     private void atualizarBannerConectividade(boolean online) {
         binding.bannerConectividade.setVisibility(online ? View.GONE : View.VISIBLE);
     }
@@ -198,8 +213,23 @@ public class MainContainerActivity extends AppCompatActivity {
             if (dialogModoOffline != null && dialogModoOffline.isShowing()) {
                 dialogModoOffline.dismiss();
             }
-            WorkScheduler.enfileirarSincronizacaoQuandoOnline(this);
             authViewModel.sincronizarFamiliaAtual().observe(this, recurso -> {
+                if (recurso != null
+                        && recurso.getStatus() == Resource.Status.ERRO
+                        && !authViewModel.isLogado()) {
+                    if (recurso.getMensagem() != null && !recurso.getMensagem().trim().isEmpty()) {
+                        Toast.makeText(
+                                MainContainerActivity.this,
+                                recurso.getMensagem(),
+                                Toast.LENGTH_LONG).show();
+                    }
+                    Intent intent = new Intent(
+                            MainContainerActivity.this,
+                            com.example.assinafamilia.view.MainActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    finish();
+                }
             });
         } else if (!avisoOfflineExibidoNaSessao) {
             avisoOfflineExibidoNaSessao = true;
