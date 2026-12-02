@@ -1,4 +1,4 @@
-Assina Família
+📱 Assina Família
 
 Controle conjunto inteligente para gerenciar, acompanhar e ratear assinaturas recorrentes no ambiente familiar.
 
@@ -30,22 +30,12 @@ Busca e Filtros Dinâmicos: Filtragem rápida por morador, tipo de uso (Da Casa,
 
 O projeto segue as diretrizes oficiais do Android Developers, adotando o padrão MVVM (Model-View-ViewModel) aliado ao Repository Pattern como Single Source of Truth (Fonte Única de Verdade).
 
-┌─────────────────────────────────────────────┐
-│          Camada de UI (XML / Views)         │
-└──────────────────────┬──────────────────────┘
-                       │ observa estado (LiveData)
-┌──────────────────────▼──────────────────────┐
-│      Camada de Apresentação (ViewModel)     │
-└──────────────────────┬──────────────────────┘
-                       │ solicita dados
-┌──────────────────────▼──────────────────────┐
-│    Camada de Dados (Repository Pattern)     │
-└──────┬───────────────┬───────────────┬──────┘
-       │               │               │
-┌──────▼──────┐ ┌──────▼──────┐ ┌──────▼──────┐
-│    Room     │ │  Firestore  │ │  Retrofit   │
-│  (SQLite)   │ │   (Nuvem)   │ │ (API Câmbio)│
-└─────────────┘ └─────────────┘ └─────────────┘
+graph TD
+    UI["Camada de UI (XML / Views)"] -->|observa estado LiveData| VM["Camada de Apresentação (ViewModel)"]
+    VM -->|solicita dados| REPO["Camada de Dados (Repository Pattern)"]
+    REPO --> ROOM["Room (SQLite Local)"]
+    REPO --> FIRE["Firebase Firestore (Nuvem)"]
+    REPO --> RETRO["Retrofit (API Câmbio)"]
 
 
 Tecnologias Utilizadas
@@ -107,7 +97,5 @@ Execute o aplicativo (Run 'app') no emulador ou dispositivo conectado.
 
 🎨 Protótipo UI/UX
 
-O design de interface e o fluxo navegável podem ser visualizados no Figma:
-
-🔗 Acessar Protótipo Navegável no Figma
+🔗 Acessar Protótipo Navegável no Figma: https://www.figma.com/proto/Wp4tPbgQ6G5gcboR6sb5wH/Sem-t%C3%ADtulo?node-id=0-1&t=7WjtMahleXUK00Gz-1
 
